@@ -81,10 +81,53 @@ Clients should share their Google Docs, Sheets, or Drive folders with the servic
 
 3.  **Run the Test Script:**
     ```bash
-    python scripts/test_integration.py
+    just test
     ```
     -   This will test access to shared documents using the service account credentials.
     -   The script will show any documents shared with the service account.
+    -   The content of the document will be converted to **Markdown**, preserving headings, bold, italics, and lists.
+
+### ✅ Example of a Successful Test Run
+
+**Important Notes:**
+*   **Share Documents First:** Before running the test, ensure the Google Document you want to access has been shared with the service account email (`terraform output service_account_email`). Otherwise, you will encounter a permission error.
+*   **Unsupported File Types:** The script can identify non-native Google Docs (like `.docx` files) but cannot read their content directly with the Google Docs API. The test will show a warning for these files.
+*   **Formatting**: The script now converts the document's structure (headings, lists, bold, italics) into Markdown for a more readable output.
+
+Here is an example of a successful run where the `GOOGLE_DOC_ID` environment variable was set to a native Google Doc that had been shared with the service account:
+
+```
+$ just test
+🐍 Virtual environment already exists.
+📦 Installing Python dependencies with uv...
+Audited 3 packages in 3ms
+🧪 Running integration test...
+🔍 Testing Google Workspace API access with service account...
+
+1. Testing Google Drive access:
+✅ Service account credentials loaded successfully.
+📁 Found 4 shared files:
+   • FAQs (application/vnd.google-apps.document)
+   • FAQs.docx (application/vnd.openxmlformats-officedocument.wordprocessingml.document)
+   • EXP (application/vnd.google-apps.document)
+   • Documento sem título (application/vnd.google-apps.document)
+
+2. Testing Google Docs access:
+✅ Service account credentials loaded successfully.
+🔍 Checking file type for Document ID: 1ViLz8iOIgeuLKlqqxaK8bt1WqwhjCJ76CDS8iUQ1qQo...
+✅ 'FAQs' is a native Google Doc. Proceeding to read content...
+✅ Successfully accessed document: FAQs
+📄 Document ID: 1ViLz8iOIgeuLKlqqxaK8bt1WqwhjCJ76CDS8iUQ1qQo
+📝 Document has 147 content elements
+
+📖 Full document content (Markdown format):
+# 🌿 FAQs – HOSPEDAGEM
+## 🧭 Intenção do Espaço: O que posso viver, sentir e transformar ao me hospedar na Casa Örüm?
+
+- **🌀 O que posso esperar da experiência de hospedagem na Casa Örüm?**
+A Casa Örüm é mais do que um lugar para dormir — é um espaço de acolhimento, reconexão com a natureza e convivência consciente.
+... (content redacted for brevity) ...
+```
 
 ## 🗄️ Terraform State Management
 

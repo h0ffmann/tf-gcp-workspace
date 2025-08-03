@@ -32,34 +32,82 @@ def get_credentials():
 
 def read_document_content(document_id):
     """
-    Reads and prints the content of a Google Docs document using service account credentials.
+    Reads and prints the content of a Google Docs document as Markdown.
+    First, it checks the file's MIME type to ensure it's a native Google Doc.
     """
     credentials = get_credentials()
     if not credentials:
         return
 
     try:
-        # Build the Google Docs API service
-        service = build('docs', 'v1', credentials=credentials)
+        # Build the Google Drive API service to check metadata first
+        drive_service = build('drive', 'v3', credentials=credentials)
 
-        # Retrieve the document
-        document = service.documents().get(documentId=document_id).execute()
+        print(f"🔍 Checking file type for Document ID: {document_id}...")
+        file_metadata = drive_service.files().get(fileId=document_id, fields='mimeType, name').execute()
+        mime_type = file_metadata.get('mimeType')
+        file_name = file_metadata.get('name')
 
-        print(f"✅ Successfully accessed document: {document.get('title', 'Untitled')}")
-        print(f"📄 Document ID: {document_id}")
+        if mime_type == 'application/vnd.google-apps.document':
+            print(f"✅ '{file_name}' is a native Google Doc. Proceeding to read content...")
+            # Build the Google Docs API service
+            docs_service = build('docs', 'v1', credentials=credentials)
 
-        # Extract and print some content
-        content = document.get('body', {}).get('content', [])
-        print(f"📝 Document has {len(content)} content elements")
+            # Retrieve the document
+            document = docs_service.documents().get(documentId=document_id).execute()
 
-        print("\n📖 Full document content:")
-        for value in content:
-            if 'paragraph' in value:
-                elements = value.get('paragraph').get('elements')
-                for elem in elements:
-                    text_run = elem.get('textRun')
-                    if text_run:
-                        print(text_run.get('content'), end='')
+            print(f"✅ Successfully accessed document: {document.get('title', 'Untitled')}")
+            print(f"📄 Document ID: {document_id}")
+
+            # Extract and print content as Markdown
+            content = document.get('body', {}).get('content', [])
+            print(f"📝 Document has {len(content)} content elements")
+
+            print("\n📖 Full document content (Markdown format):")
+            markdown_output = []
+            for value in content:
+                if 'paragraph' in value:
+                    paragraph = value.get('paragraph')
+                    elements = paragraph.get('elements')
+
+                    line = ''
+                    for elem in elements:
+                        text_run = elem.get('textRun')
+                        if text_run:
+                            text_content = text_run.get('content')
+                            text_style = text_run.get('textStyle', {})
+
+                            if text_style.get('bold'):
+                                text_content = f"**{text_content}**"
+                            if text_style.get('italic'):
+                                text_content = f"*{text_content}*"
+
+                            line += text_content
+
+                    # Handle headings
+                    paragraph_style = paragraph.get('paragraphStyle', {})
+                    named_style = paragraph_style.get('namedStyleType')
+                    if named_style == 'HEADING_1':
+                        line = f"# {line}"
+                    elif named_style == 'HEADING_2':
+                        line = f"## {line}"
+                    elif named_style == 'HEADING_3':
+                        line = f"### {line}"
+
+                    # Handle lists
+                    bullet = paragraph.get('bullet')
+                    if bullet:
+                        # This is a simplified list representation
+                        line = f"- {line}"
+
+                    markdown_output.append(line)
+
+            print('\n'.join(markdown_output))
+
+        else:
+            print(f"⚠️ '{file_name}' is not a native Google Doc (MIME type: {mime_type}).")
+            print("   The Google Docs API cannot read this file type directly.")
+            print("   To access its content, you would need to use the Google Drive API to download it.")
 
     except HttpError as error:
         if error.resp.status == 403:
