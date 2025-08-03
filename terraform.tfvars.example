@@ -1,0 +1,35 @@
+# Google Workspace Infrastructure Configuration
+# Copy this file to terraform.tfvars and customize the values
+
+# Required: Your Google Cloud project ID
+project_id = "your-gcp-project-id"
+
+# Optional: Google Cloud region (default: us-central1)
+region = "us-central1"
+
+# Optional: Environment name (default: dev)
+environment = "dev"
+
+# Optional: The name for the service account
+service_account_name = "g-workspace-doc-access"
+
+# Optional: Additional labels for resources
+labels = {
+  managed_by = "terraform"
+  purpose    = "google-workspace-integration"
+  team       = "your-team"
+  cost_center = "your-cost-center"
+}
+
+# Optional: Whether to enable the required APIs (default: true)
+enable_apis = true
+
+# Optional: Whether to create a service account key (default: true)
+# Note: Set to false in production and use Workload Identity instead
+create_service_account_key = true
+
+# Optional: Additional labels for Secret Manager secrets
+secret_labels = {
+  classification = "internal"
+  backup = "required"
+}

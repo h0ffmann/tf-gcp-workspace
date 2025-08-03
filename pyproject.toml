@@ -1,0 +1,14 @@
+[project]
+name = "tf-gcp-workspace-integration"
+version = "0.1.0"
+description = "Integration test for Terraform GCP Workspace setup"
+authors = [{ name = "M.Hoffmann", email = "hoffmann@poli.ufrj.br" }]
+dependencies = [
+    "google-api-python-client",
+    "google-auth",
+    "google-auth-oauthlib",
+]
+
+[tool.uv]
+dev-dependencies = []
+
